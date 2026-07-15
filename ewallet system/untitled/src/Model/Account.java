@@ -2,10 +2,15 @@ package Model;
 
 public class Account {
     private String userName;
+
     private String password;
-    private String phoneNumber;
-    private int age;
+
     private double balance;
+
+    private float age;
+
+    private String phoneNumber;
+
 
     public Account() {
     }
@@ -15,7 +20,7 @@ public class Account {
         this.password = password;
     }
 
-    public Account(String userName, String password, int age, String phoneNumber) {
+    public Account(String userName, String password, float age, String phoneNumber) {
         this.userName = userName;
         this.password = password;
         this.age = age;
@@ -51,7 +56,7 @@ public class Account {
         return age;
     }
 
-    public void setAge(int age) {
+    public void setAge(float age) {
         this.age = age;
     }
 

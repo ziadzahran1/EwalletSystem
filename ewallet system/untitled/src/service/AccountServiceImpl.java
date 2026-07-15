@@ -8,36 +8,92 @@ import java.util.Optional;
 
 public class AccountServiceImpl implements AccountService {
 
-    private EwalletSystem ewalletSystem = new EwalletSystem();
+    private EwalletSystem eWalletSystem = new EwalletSystem();
+
 
     @Override
-    public boolean createAccount(Account account) {
-        List<Account> accounts = ewalletSystem.getAccounts();
+    public Account createAccount(Account account) {
+
+        List<Account> accounts = eWalletSystem.getAccounts();
+
 
         Optional<Account> optionalAccount = accounts.stream()
-                .filter(acc -> acc.getUserName().equals(account.getUserName())
-                        || acc.getPhoneNumber().equals(account.getPhoneNumber()))
+                .filter(acc -> acc.getUserName().equals(account.getUserName()))
                 .findAny();
 
+
         if (optionalAccount.isPresent()) {
-            return false;
+            return null;
         }
 
-        ewalletSystem.getAccounts().add(account);
-        return true;
+
+        eWalletSystem.getAccounts().add(account);
+        return account;
     }
 
 
     @Override
-    public boolean getAccountByUserNameAndPassword(Account account) {
-        List<Account> accounts = ewalletSystem.getAccounts();
+    public Account getAccountByUserNameAndPassword(Account account) {
+
+        List<Account> accounts = eWalletSystem.getAccounts();
+
 
         Optional<Account> optionalAccount = accounts.stream()
-                .filter(acc -> acc.getUserName().equals(account.getUserName())
-                        && acc.getPassword().equals(account.getPassword()))
+                .filter(acc -> acc.getUserName().equals(account.getUserName()))
                 .findAny();
 
 
-        return optionalAccount.isPresent();
+        if (optionalAccount.isPresent()) {
+            return optionalAccount.get();
+        }
+
+        return null;
+    }
+
+    @Override
+    public Account deposit(Account account, double amount) {
+        List<Account> accounts = eWalletSystem.getAccounts();
+
+        Optional<Account> optionalAccount = accounts.stream()
+                .filter(acc -> acc.getUserName().equals(account.getUserName()) &&
+                        acc.getPassword().equals(account.getPassword()))
+                .findAny();
+
+        if (optionalAccount.isEmpty()) {
+            return null;
+        }
+
+        if (amount < 100) {
+            return null;
+        }
+
+        Account accountDeposit = optionalAccount.get();
+        accountDeposit.setBalance(accountDeposit.getBalance() + amount);
+        return accountDeposit;
+    }
+
+    @Override
+    public Account withdraw(Account account, double amount) {
+        List<Account> accounts = eWalletSystem.getAccounts();
+
+        Optional<Account> optionalAccount = accounts.stream()
+                .filter(acc -> acc.getUserName().equals(account.getUserName()) &&
+                        acc.getPassword().equals(account.getPassword()))
+                .findAny();
+
+        if (optionalAccount.isEmpty()) {
+            return null;
+        }
+
+        if (amount < 100) {
+            return null;
+        }
+
+        Account accountWithdraw = optionalAccount.get();
+        if (accountWithdraw.getBalance() < amount) {
+            return null;
+        }
+        accountWithdraw.setBalance(accountWithdraw.getBalance() - amount);
+        return accountWithdraw;
     }
 }

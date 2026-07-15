@@ -2,12 +2,14 @@ package service;
 
 import Model.Account;
 
+import java.util.Objects;
 import java.util.Scanner;
 
 public class ApplicationServiceImpl implements ApplicationService {
 
     private AccountService accountService = new AccountServiceImpl();
-    private Scanner scanner = new Scanner(System.in);
+
+    private ValidationServiceImpl validationService = new ValidationServiceImpl();
 
     @Override
     public void startApplication() {
@@ -19,6 +21,7 @@ public class ApplicationServiceImpl implements ApplicationService {
             System.out.println("1.login     2.signup     3.Exit");
             System.out.println("pls enter your choose.....");
 
+            Scanner scanner = new Scanner(System.in);
             int choose = scanner.nextInt();
 
             boolean isExit = false;
@@ -28,7 +31,7 @@ public class ApplicationServiceImpl implements ApplicationService {
                     login();
                     break;
                 case 2:
-                    signup();
+                    signup(); // *
                     break;
                 case 3:
                     System.out.println("have a nice day :)...");
@@ -48,8 +51,8 @@ public class ApplicationServiceImpl implements ApplicationService {
         }
     }
 
-
-    private void login() {
+    private void login(){
+        Scanner scanner = new Scanner(System.in);
 
         System.out.println("pls enter username: ");
         String userName = scanner.next();
@@ -57,74 +60,136 @@ public class ApplicationServiceImpl implements ApplicationService {
         System.out.println("pls enter password: ");
         String password = scanner.next();
 
-        Account account = new Account(userName, password);
+        Account account = new Account(userName, password); // eslam  123
 
-        boolean isAccountExist = accountService.getAccountByUserNameAndPassword(account);
+        Account accountLogin = accountService.getAccountByUserNameAndPassword(account);
 
-        if (isAccountExist) {
+        if (Objects.nonNull(accountLogin)) {
             System.out.println("login success :) ...");
-            showProfile();
+            showProfile(accountLogin);
         } else {
             System.out.println("invalid user name or password :( ...");
         }
     }
 
-    private void signup() {
+    private void signup(){
+        Scanner scanner = new Scanner(System.in);
+        String userName = null;
+        boolean validUserName = false;
+        do {
+            System.out.println("pls enter username: ");
+            userName = scanner.next();
+            validUserName = validationService.validateUSerName(userName);
+            if (!validUserName) {
+                System.out.println("invalid userName");
+            }
+        } while (!validUserName);
 
-        System.out.println("pls enter username: ");
-        String userName = scanner.next();
 
         System.out.println("pls enter password: ");
         String password = scanner.next();
 
         System.out.println("pls enter age: ");
-        int age = scanner.nextInt();
+        float age = scanner.nextFloat();
 
         System.out.println("pls enter Phone Number: ");
         String phoneNumber = scanner.next();
 
         Account account = new Account(userName, password, age, phoneNumber);
 
-        boolean isAccountCreated = accountService.createAccount(account);
+        Account accountCreated = accountService.createAccount(account);
 
-        if (isAccountCreated) {
+        if (Objects.nonNull(accountCreated)) {
             System.out.println("account created success :) ...");
-            showProfile();
+            showProfile(accountCreated); // *
         } else {
             System.out.println("user name already exist on system :( ...");
         }
     }
 
 
-    private void showProfile() {
+    private void showProfile(Account account){
+
         while (true) {
-
-            System.out.println("1.deposit   2.withdraw   3.show balance   4.logout");
-
+            System.out.println("1.deposit   2.withdraw  3.Transfer   4.show balance    5.show details   6.Change Password   7.logout");
+            boolean isExit = false;
+            boolean invalidChoose = false;
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("pls choose....");
             int choose = scanner.nextInt();
-
             switch (choose) {
-
                 case 1:
-                    System.out.println("deposit selected");
+                    deposit(account);
                     break;
-
                 case 2:
-                    System.out.println("withdraw selected");
+                    withdraw(account);
                     break;
-
-                case 3:
-                    System.out.println("show balance selected");
+                case 7:
+                    System.out.println("logout success have a nice day .......");
+                    isExit = true;
                     break;
-
-                case 4:
-                    System.out.println("logout success :)");
-                    return;
-
                 default:
-                    System.out.println("invalid choose");
+                    System.out.println("invalid choose...");
+                    invalidChoose = true;
+            }
+            if (isExit) {
+                break;
             }
 
+            if (invalidChoose) {
+                continue;
+            }
+
+            System.out.println("are you need to do new feature ...... :)");
+            System.out.println("1.yes        2.no");
+            int feature = scanner.nextInt();
+            if (feature == 2) {
+                break;
+            }
         }
+    }
+
+    private void withdraw(Account account) {
+        System.out.println("----> your details is <-------");
+        System.out.println("username: " + account.getUserName());
+        System.out.println("Password: " + account.getPassword());
+        System.out.println("PhoneNumber: " + account.getPhoneNumber());
+        System.out.println("Age: " + account.getAge());
+        System.out.println("Balance: " + account.getBalance());
+
+        System.out.println("-------> pls enter amount to withdraw..");
+        Scanner scanner = new Scanner(System.in);
+
+        double amount = scanner.nextDouble();
+        Account accountWithdrawSuccess = accountService.withdraw(account, amount);
+
+
+        if (Objects.nonNull(accountWithdrawSuccess)){
+            System.out.println("withdraw Success and current balance is : " + accountWithdrawSuccess.getBalance());
+        } else {
+            System.out.println("withdraw failed ");
+        }
+    }
+
+    private void deposit(Account account){
+        System.out.println("----> your details is <-------");
+        System.out.println("username: " + account.getUserName());
+        System.out.println("Password: " + account.getPassword());
+        System.out.println("PhoneNumber: " + account.getPhoneNumber());
+        System.out.println("Age: " + account.getAge());
+        System.out.println("Balance: " + account.getBalance());
+
+        System.out.println("-------> pls enter amount to deposit..");
+        Scanner scanner = new Scanner(System.in);
+        double amount = scanner.nextDouble();
+
+        Account accountDepositSuccess = accountService.deposit(account, amount);
+
+        if (Objects.nonNull(accountDepositSuccess)){
+            System.out.println("Deposit Success and current balance is : " + accountDepositSuccess.getBalance());
+        } else {
+            System.out.println("Deposit failed ");
+        }
+
     }
 }

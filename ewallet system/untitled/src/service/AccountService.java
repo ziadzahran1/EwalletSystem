@@ -3,7 +3,11 @@ package service;
 import Model.Account;
 
 public interface AccountService {
-    boolean createAccount(Account account);
 
-    boolean getAccountByUserNameAndPassword(Account account);
+    Account createAccount(Account account);
+
+    Account getAccountByUserNameAndPassword(Account account);
+
+    Account deposit(Account account, double amount);
+    Account withdraw(Account account, double amount);
 }
